@@ -13,6 +13,15 @@ sudo tailscale up --authkey=${Tailscale_Key} --hostname=srv-datacenter-${GITHUB_
 
 echo "[+] Connection established."
 
+
+# === MTU FIX FOR EXIT NODE ===
+echo "[*] Applying network MTU fixes for connected devices..."
+sleep 2
+sudo iptables -I FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+sudo ip link set dev tailscale0 mtu 1280
+echo "[+] MTU optimization complete."
+
+
 # 3. Process logs
 echo "[*] Processing for 350 minutes."
 sleep 21000
